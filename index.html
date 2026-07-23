@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الشارع الذكي - Smart Street</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+ --primary:#00d4ff;--secondary:#0099cc;--accent:#ff6b35;--gold:#ffc93c;
+ --dark-bg:#0a0e27;--dark-secondary:#1a1f3a;--dark-card:#151b3d;
+ --light-bg:#f8f9fa;--light-secondary:#e9ecef;--light-card:#fff;
+ --text-dark:#1a1a2e;--text-light:#fff;--transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+body{font-family:'Tajawal',sans-serif;overflow-x:hidden;transition:var(--transition)}
+body.dark-mode{background:var(--dark-bg);color:var(--text-light)}
+body.light-mode{background:var(--light-bg);color:var(--text-dark)}
+
+.promo-bar{position:fixed;top:0;width:100%;z-index:1100;background:linear-gradient(90deg,var(--accent),#ff3b5c,var(--accent));background-size:200% 100%;animation:slideBg 4s linear infinite;color:#fff;padding:.55rem 5%;display:flex;justify-content:center;align-items:center;gap:1.2rem;flex-wrap:wrap;font-weight:700;font-size:.95rem;box-shadow:0 4px 20px rgba(255,59,92,.3)}
+@keyframes slideBg{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.promo-bar .promo-tag{background:rgba(255,255,255,.2);padding:.2rem .8rem;border-radius:50px;font-size:.8rem;animation:pulse 1.5s infinite}
+.promo-bar .countdown{display:flex;gap:.5rem;direction:ltr}
+.promo-bar .cd-box{background:rgba(0,0,0,.3);padding:.2rem .55rem;border-radius:8px;min-width:42px;text-align:center}
+.promo-bar .cd-box b{font-size:1.05rem;display:block}
+.promo-bar .cd-box span{font-size:.6rem;opacity:.85}
+.promo-bar .close-promo{background:none;border:none;color:#fff;cursor:pointer;font-size:1.1rem;margin-right:auto;opacity:.8}
+
+.navbar{position:fixed;top:42px;width:100%;padding:1rem 5%;display:flex;justify-content:space-between;align-items:center;z-index:1000;backdrop-filter:blur(10px);transition:var(--transition)}
+.navbar.no-promo{top:0}
+body.dark-mode .navbar{background:rgba(10,14,39,.9);border-bottom:1px solid rgba(0,212,255,.1)}
+body.light-mode .navbar{background:rgba(255,255,255,.9);box-shadow:0 2px 20px rgba(0,0,0,.1)}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo i{font-size:2.2rem;color:var(--primary);-webkit-text-fill-color:var(--primary)}
+.nav-links{display:flex;gap:1.6rem;list-style:none}
+.nav-links a{text-decoration:none;font-weight:600;transition:var(--transition);position:relative}
+body.dark-mode .nav-links a{color:var(--text-light)}
+body.light-mode .nav-links a{color:var(--text-dark)}
+.nav-links a::after{content:'';position:absolute;bottom:-5px;right:0;width:0;height:2px;background:var(--primary);transition:var(--transition)}
+.nav-links a:hover::after{width:100%}
+.theme-toggle{background:linear-gradient(135deg,var(--primary),var(--secondary));border:none;padding:.8rem 1.5rem;border-radius:50px;cursor:pointer;color:#fff;font-weight:700;transition:var(--transition);display:flex;align-items:center;gap:.5rem}
+.theme-toggle:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,212,255,.4)}
+
+.hero{margin-top:122px;min-height:88vh;display:flex;align-items:center;padding:0 5%;position:relative;overflow:hidden}
+.hero.no-promo{margin-top:80px}
+body.dark-mode .hero{background:linear-gradient(135deg,var(--dark-bg),var(--dark-secondary))}
+body.light-mode .hero{background:linear-gradient(135deg,var(--light-bg),var(--light-secondary))}
+.hero-content{flex:1;z-index:1;animation:fadeInUp 1s ease}
+.hero-badge{display:inline-block;padding:.5rem 1.5rem;background:rgba(0,212,255,.1);border:2px solid var(--primary);border-radius:50px;color:var(--primary);font-weight:700;margin-bottom:1.5rem;animation:pulse 2s infinite}
+.hero h1{font-size:4rem;font-weight:900;margin-bottom:1rem;line-height:1.2}
+body.dark-mode .hero h1{background:linear-gradient(135deg,#fff,var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body.light-mode .hero h1{background:linear-gradient(135deg,var(--text-dark),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-subtitle{font-size:1.5rem;margin-bottom:2rem;opacity:.9}
+.hero-description{font-size:1.2rem;line-height:1.8;margin-bottom:2.5rem;max-width:600px}
+.hero-buttons{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary{padding:1rem 2.5rem;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;border-radius:50px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:var(--transition);text-decoration:none;display:inline-flex;align-items:center;gap:.5rem}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(0,212,255,.4)}
+.btn-secondary{padding:1rem 2.5rem;background:transparent;border:2px solid var(--primary);color:var(--primary);border-radius:50px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:var(--transition);text-decoration:none;display:inline-flex;align-items:center;gap:.5rem}
+.btn-secondary:hover{background:var(--primary);color:#fff;transform:translateY(-3px)}
+.hero-image{flex:1;position:relative;animation:fadeIn 1.5s ease}
+.hero-image img{width:100%;border-radius:20px;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.floating-card{position:absolute;padding:1rem 1.5rem;background:rgba(0,212,255,.1);backdrop-filter:blur(10px);border:1px solid var(--primary);border-radius:15px;animation:float 3s ease-in-out infinite}
+.card-1{top:10%;left:-10%}
+.card-2{bottom:20%;left:5%;animation-delay:1s}
+.card-3{top:40%;right:-5%;animation-delay:2s}
+
+.section-header{text-align:center;margin-bottom:4rem}
+.section-header h2{font-size:3rem;font-weight:900;margin-bottom:1rem}
+body.dark-mode .section-header h2{background:linear-gradient(135deg,#fff,var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body.light-mode .section-header h2{color:var(--text-dark)}
+.section-header p{font-size:1.3rem;opacity:.8;max-width:700px;margin:0 auto}
+
+.simulation{padding:6rem 5%;position:relative}
+body.dark-mode .simulation{background:var(--dark-secondary)}
+body.light-mode .simulation{background:#fff}
+.sim-wrapper{display:grid;grid-template-columns:1.6fr 1fr;gap:2.5rem;align-items:stretch;margin-top:2rem}
+.sim-stage{position:relative;border-radius:24px;overflow:hidden;padding:1.5rem}
+body.dark-mode .sim-stage{background:linear-gradient(160deg,#0d1330,#0a0e27);border:1px solid rgba(0,212,255,.2);box-shadow:0 0 60px rgba(0,212,255,.08)}
+body.light-mode .sim-stage{background:linear-gradient(160deg,#eef6fb,#e3eef7);border:1px solid rgba(0,153,204,.2);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.sim-stage canvas{width:100%;height:auto;display:block;border-radius:14px}
+.sim-hud{display:flex;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+.hud-box{flex:1;min-width:140px;padding:.9rem 1.2rem;border-radius:14px;text-align:center}
+body.dark-mode .hud-box{background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15)}
+body.light-mode .hud-box{background:#fff;border:1px solid rgba(0,153,204,.15);box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.hud-box .lbl{font-size:.85rem;opacity:.7;margin-bottom:.3rem}
+.hud-box .val{font-size:1.6rem;font-weight:900}
+.hud-a .val{color:#00d4ff}.hud-b .val{color:#ff6b35}.hud-ai .val{color:#22e0a1}
+.sim-controls{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem;justify-content:center}
+.sim-btn{padding:.7rem 1.3rem;border-radius:50px;border:2px solid var(--primary);background:transparent;color:var(--primary);font-weight:700;cursor:pointer;transition:var(--transition);font-family:inherit;display:inline-flex;align-items:center;gap:.5rem;font-size:.95rem}
+.sim-btn:hover{background:var(--primary);color:#fff;transform:translateY(-2px)}
+.sim-btn.active{background:var(--primary);color:#fff}
+.sim-btn.emergency{border-color:#ff3b5c;color:#ff3b5c}
+.sim-btn.emergency:hover,.sim-btn.emergency.active{background:#ff3b5c;color:#fff;box-shadow:0 0 25px rgba(255,59,92,.5)}
+.sim-info{display:flex;flex-direction:column;gap:1.2rem}
+.step-card{padding:1.4rem 1.5rem;border-radius:18px;display:flex;gap:1rem;align-items:flex-start;transition:var(--transition);position:relative;overflow:hidden}
+body.dark-mode .step-card{background:var(--dark-card);border:1px solid rgba(0,212,255,.1)}
+body.light-mode .step-card{background:var(--light-card);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.step-card.lit{border-color:var(--primary);box-shadow:0 0 30px rgba(0,212,255,.25)}
+.step-num{flex-shrink:0;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.3rem}
+.step-card h4{font-size:1.15rem;margin-bottom:.3rem}
+.step-card p{font-size:.95rem;opacity:.8;line-height:1.6}
+.step-card i.step-ic{position:absolute;left:1rem;top:1rem;font-size:1.4rem;opacity:.25}
+
+.compare{padding:6rem 5%}
+body.dark-mode .compare{background:var(--dark-bg)}
+body.light-mode .compare{background:var(--light-bg)}
+.compare-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:stretch;margin-top:2rem}
+.compare-col{border-radius:24px;padding:2.5rem 2rem;position:relative;overflow:hidden;transition:var(--transition)}
+.compare-col.before{border:2px solid #ff3b5c}
+body.dark-mode .compare-col.before{background:linear-gradient(160deg,rgba(255,59,92,.08),var(--dark-card))}
+body.light-mode .compare-col.before{background:linear-gradient(160deg,#fff0f2,#fff)}
+.compare-col.after{border:2px solid #22e0a1}
+body.dark-mode .compare-col.after{background:linear-gradient(160deg,rgba(34,224,161,.08),var(--dark-card))}
+body.light-mode .compare-col.after{background:linear-gradient(160deg,#eafaf4,#fff)}
+.compare-col .col-tag{display:inline-block;padding:.4rem 1.2rem;border-radius:50px;font-weight:800;margin-bottom:1.5rem;font-size:.95rem}
+.compare-col.before .col-tag{background:#ff3b5c;color:#fff}
+.compare-col.after .col-tag{background:#22e0a1;color:#063}
+.compare-col h3{font-size:1.6rem;margin-bottom:1.5rem}
+.compare-list{list-style:none;display:flex;flex-direction:column;gap:1rem}
+.compare-list li{display:flex;gap:.8rem;align-items:flex-start;line-height:1.6;font-size:1.05rem}
+.compare-list li i{flex-shrink:0;margin-top:.25rem;font-size:1.1rem}
+.compare-col.before .compare-list li i{color:#ff3b5c}
+.compare-col.after .compare-list li i{color:#22e0a1}
+.compare-vs{display:flex;align-items:center;justify-content:center}
+.compare-vs .vs{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ff3b5c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.6rem;box-shadow:0 0 40px rgba(255,107,53,.5);animation:pulse 2s infinite}
+
+.value-sec{padding:6rem 5%;position:relative}
+body.dark-mode .value-sec{background:var(--dark-secondary)}
+body.light-mode .value-sec{background:#fff}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:2rem}
+.kpi-card{padding:2rem 1.5rem;border-radius:20px;text-align:center;position:relative;overflow:hidden;transition:var(--transition)}
+body.dark-mode .kpi-card{background:var(--dark-card);border:1px solid rgba(0,212,255,.12)}
+body.light-mode .kpi-card{background:var(--light-card);box-shadow:0 10px 35px rgba(0,0,0,.08)}
+.kpi-card:hover{transform:translateY(-8px);border-color:var(--primary);box-shadow:0 18px 45px rgba(0,212,255,.2)}
+.kpi-card .kpi-ic{width:60px;height:60px;margin:0 auto 1rem;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#fff}
+.kpi-card .kpi-val{font-size:2.6rem;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+.kpi-card .kpi-lbl{margin-top:.5rem;font-weight:700;font-size:1.05rem}
+.kpi-card .kpi-sub{margin-top:.3rem;font-size:.88rem;opacity:.7}
+.chart-wrap{margin-top:3.5rem;padding:2.5rem;border-radius:24px}
+body.dark-mode .chart-wrap{background:var(--dark-card);border:1px solid rgba(0,212,255,.12)}
+body.light-mode .chart-wrap{background:var(--light-card);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.chart-wrap h3{text-align:center;font-size:1.5rem;margin-bottom:.4rem}
+.chart-wrap .chart-sub{text-align:center;opacity:.7;margin-bottom:2.5rem}
+.bars{display:flex;justify-content:center;align-items:flex-end;gap:4rem;height:300px;position:relative;padding:0 1rem}
+.bar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.8rem;flex:1;max-width:200px}
+.bar{width:100%;border-radius:14px 14px 0 0;position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:1rem;font-weight:900;font-size:1.4rem;color:#fff;transition:height 1.4s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.bar.trad{background:linear-gradient(180deg,#ff5470,#ff3b5c);height:0}
+.bar.smart{background:linear-gradient(180deg,#33e0ff,#0099cc);height:0}
+.bar-lbl{font-weight:800;font-size:1.1rem;text-align:center}
+.bar-lbl small{display:block;opacity:.65;font-weight:500;font-size:.82rem;margin-top:.2rem}
+.save-flag{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold),var(--accent));color:#3a2400;padding:.5rem 1.2rem;border-radius:50px;font-weight:900;box-shadow:0 8px 25px rgba(255,201,60,.4);white-space:nowrap;animation:pulse 2s infinite}
+
+.roadmap{padding:6rem 5%}
+body.dark-mode .roadmap{background:var(--dark-secondary)}
+body.light-mode .roadmap{background:#fff}
+.timeline{position:relative;max-width:900px;margin:3rem auto 0;padding:1rem 0}
+.timeline::before{content:'';position:absolute;top:0;bottom:0;right:50%;width:3px;background:linear-gradient(var(--primary),var(--secondary));transform:translateX(50%)}
+.tl-item{position:relative;width:50%;padding:1.2rem 2.5rem;margin-bottom:1rem}
+.tl-item:nth-child(odd){margin-right:auto;text-align:left;padding-left:0}
+.tl-item:nth-child(even){margin-right:0;margin-left:auto;padding-right:0;text-align:right}
+.tl-dot{position:absolute;top:1.8rem;width:22px;height:22px;border-radius:50%;background:var(--primary);border:4px solid var(--dark-secondary);box-shadow:0 0 20px var(--primary);z-index:2}
+body.light-mode .tl-dot{border-color:#fff}
+.tl-item:nth-child(odd) .tl-dot{right:-11px}
+.tl-item:nth-child(even) .tl-dot{left:-11px}
+.tl-card{padding:1.5rem;border-radius:18px;transition:var(--transition)}
+body.dark-mode .tl-card{background:var(--dark-card);border:1px solid rgba(0,212,255,.12)}
+body.light-mode .tl-card{background:var(--light-card);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.tl-card:hover{transform:scale(1.03);border-color:var(--primary)}
+.tl-card .phase{color:var(--primary);font-weight:800;font-size:.9rem;margin-bottom:.4rem}
+.tl-card h4{font-size:1.25rem;margin-bottom:.5rem}
+.tl-card p{opacity:.8;line-height:1.6;font-size:.95rem}
+
+.testimonials{padding:6rem 5%}
+body.dark-mode .testimonials{background:var(--dark-bg)}
+body.light-mode .testimonials{background:var(--light-bg)}
+.test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;margin-top:2rem}
+.test-card{padding:2.2rem;border-radius:22px;position:relative;transition:var(--transition)}
+body.dark-mode .test-card{background:var(--dark-card);border:1px solid rgba(0,212,255,.1)}
+body.light-mode .test-card{background:var(--light-card);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.test-card:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,212,255,.18)}
+.test-card .quote-ic{font-size:2.5rem;color:var(--primary);opacity:.3;margin-bottom:1rem}
+.test-card p{line-height:1.9;font-size:1.05rem;margin-bottom:1.5rem;font-style:italic}
+.test-author{display:flex;align-items:center;gap:1rem}
+.test-avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.3rem}
+.test-author .name{font-weight:800}
+.test-author .role{font-size:.9rem;opacity:.7}
+.test-stars{color:var(--gold);margin-bottom:.8rem}
+
+.partners{padding:5rem 5%}
+body.dark-mode .partners{background:var(--dark-secondary)}
+body.light-mode .partners{background:#fff}
+.partners-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;margin-top:2rem}
+.partner-card{padding:1.5rem 2rem;border-radius:18px;display:flex;align-items:center;gap:1rem;font-weight:700;transition:var(--transition);min-width:240px;justify-content:center}
+body.dark-mode .partner-card{background:var(--dark-card);border:1px solid rgba(0,212,255,.1)}
+body.light-mode .partner-card{background:var(--light-card);box-shadow:0 6px 24px rgba(0,0,0,.07)}
+.partner-card:hover{transform:translateY(-5px);border-color:var(--primary)}
+.partner-card i{font-size:2rem;color:var(--primary)}
+.partner-card.featured{border:2px solid var(--gold);background:linear-gradient(135deg,rgba(255,201,60,.1),transparent)}
+.partner-card.featured i{color:var(--gold)}
+
+.faq{padding:6rem 5%}
+body.dark-mode .faq{background:var(--dark-bg)}
+body.light-mode .faq{background:var(--light-bg)}
+.faq-list{max-width:850px;margin:2rem auto 0;display:flex;flex-direction:column;gap:1rem}
+.faq-item{border-radius:16px;overflow:hidden;transition:var(--transition)}
+body.dark-mode .faq-item{background:var(--dark-card);border:1px solid rgba(0,212,255,.1)}
+body.light-mode .faq-item{background:var(--light-card);box-shadow:0 6px 24px rgba(0,0,0,.07)}
+.faq-q{padding:1.3rem 1.6rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:1.1rem;gap:1rem}
+.faq-q i{transition:var(--transition);color:var(--primary)}
+.faq-item.open .faq-q i{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 1.6rem;opacity:.85;line-height:1.8}
+.faq-item.open .faq-a{max-height:300px;padding:0 1.6rem 1.4rem}
+
+.features{padding:6rem 5%}
+body.dark-mode .features{background:var(--dark-secondary)}
+body.light-mode .features{background:#fff}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
+.feature-card{padding:2.5rem;border-radius:20px;transition:var(--transition);position:relative;overflow:hidden}
+body.dark-mode .feature-card{background:var(--dark-card);border:1px solid rgba(0,212,255,.1)}
+body.light-mode .feature-card{background:var(--light-card);box-shadow:0 10px 40px rgba(0,0,0,.1)}
+.feature-card:hover{transform:translateY(-10px);box-shadow:0 20px 50px rgba(0,212,255,.2)}
+.feature-icon{width:70px;height:70px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem}
+.feature-icon i{font-size:2rem;color:#fff}
+.feature-card h3{font-size:1.5rem;margin-bottom:1rem}
+.feature-card p{line-height:1.8;opacity:.8}
+
+.benefits{padding:6rem 5%}
+body.dark-mode .benefits{background:var(--dark-bg)}
+body.light-mode .benefits{background:var(--light-bg)}
+.benefits-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;margin-top:3rem}
+.benefit-box{text-align:center;padding:2.5rem 2rem;border-radius:20px;transition:var(--transition)}
+body.dark-mode .benefit-box{background:var(--dark-card);border:1px solid rgba(0,212,255,.1)}
+body.light-mode .benefit-box{background:var(--light-card);box-shadow:0 10px 40px rgba(0,0,0,.1)}
+.benefit-box:hover{transform:translateY(-5px);border-color:var(--primary)}
+.benefit-icon{width:80px;height:80px;margin:0 auto 1.5rem;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:50%;display:flex;align-items:center;justify-content:center}
+.benefit-icon i{font-size:2.5rem;color:#fff}
+.benefit-box h3{font-size:1.4rem;margin-bottom:1rem}
+.benefit-box p{line-height:1.8;opacity:.8}
+
+.stats{padding:4rem 5%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;text-align:center}
+.stat-item h3{font-size:3.5rem;font-weight:900;color:#fff;margin-bottom:.5rem}
+.stat-item p{font-size:1.2rem;color:rgba(255,255,255,.9);font-weight:600}
+
+.cta{padding:6rem 5%;text-align:center;position:relative;overflow:hidden}
+body.dark-mode .cta{background:var(--dark-secondary)}
+body.light-mode .cta{background:var(--light-secondary)}
+.cta h2{font-size:3rem;font-weight:900;margin-bottom:1.5rem}
+body.dark-mode .cta h2{background:linear-gradient(135deg,#fff,var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+body.light-mode .cta h2{color:var(--text-dark)}
+.cta p{font-size:1.3rem;margin-bottom:2.5rem;opacity:.9;max-width:800px;margin-left:auto;margin-right:auto}
+.newsletter{max-width:520px;margin:2.5rem auto 0;display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
+.newsletter input{flex:1;min-width:220px;padding:1rem 1.5rem;border-radius:50px;border:2px solid var(--primary);background:transparent;font-family:inherit;font-size:1rem;outline:none}
+body.dark-mode .newsletter input{color:#fff}
+body.light-mode .newsletter input{color:var(--text-dark);background:#fff}
+.newsletter input::placeholder{opacity:.6}
+
+footer{padding:3rem 5%;text-align:center}
+body.dark-mode footer{background:var(--dark-bg);border-top:1px solid rgba(0,212,255,.1)}
+body.light-mode footer{background:var(--light-bg)}
+
+.float-wa{position:fixed;bottom:25px;left:25px;z-index:1200;width:62px;height:62px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.9rem;text-decoration:none;box-shadow:0 8px 30px rgba(37,211,102,.5);animation:float 2.5s ease-in-out infinite;transition:var(--transition)}
+.float-wa:hover{transform:scale(1.12)}
+.float-wa::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #25d366;animation:ring 1.8s infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+@media(max-width:968px){
+ .hero{flex-direction:column;text-align:center}
+ .hero h1{font-size:2.5rem}
+ .hero-buttons{justify-content:center}
+ .nav-links{display:none}
+ .sim-wrapper{grid-template-columns:1fr}
+ .compare-grid{grid-template-columns:1fr}
+ .compare-vs{transform:rotate(90deg)}
+ .timeline::before{right:18px}
+ .tl-item{width:100%;padding-right:3rem!important;padding-left:0!important;text-align:right!important}
+ .tl-item .tl-dot{right:7px!important;left:auto!important}
+ .bars{gap:1.5rem}
+}
+</style>
+</head>
+<body class="dark-mode">
+
+<div class="promo-bar" id="promoBar">
+ <span class="promo-tag"><i class="fas fa-bolt"></i> عرض الإطلاق</span>
+ <span>🚀 احجز استشارتك المجانية الآن — العرض ينتهي خلال:</span>
+ <div class="countdown" id="countdown">
+  <div class="cd-box"><b id="cdD">00</b><span>يوم</span></div>
+  <div class="cd-box"><b id="cdH">00</b><span>ساعة</span></div>
+  <div class="cd-box"><b id="cdM">00</b><span>دقيقة</span></div>
+  <div class="cd-box"><b id="cdS">00</b><span>ثانية</span></div>
+ </div>
+ <button class="close-promo" onclick="closePromo()"><i class="fas fa-times"></i></button>
+</div>
+
+<nav class="navbar" id="navbar">
+ <div class="logo"><i class="fas fa-road"></i><span>الشارع الذكي</span></div>
+ <ul class="nav-links">
+  <li><a href="#home">الرئيسية</a></li>
+  <li><a href="#sim">التشغيل</a></li>
+  <li><a href="#value">القيمة</a></li>
+  <li><a href="#roadmap">المراحل</a></li>
+  <li><a href="#faq">الأسئلة</a></li>
+  <li><a href="#contact">تواصل</a></li>
+ </ul>
+ <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-sun"></i><span>الوضع الفاتح</span></button>
+</nav>
+
+<section class="hero" id="home">
+ <div class="hero-content">
+  <div class="hero-badge"><i class="fas fa-star"></i> مشروع المستقبل • رسم المسار</div>
+  <h1>الشارع الذكي<br>Smart Street</h1>
+  <p class="hero-subtitle">طريق بمسارين يتنفس مع حركة المرور</p>
+  <p class="hero-description">نظام ذكي يعتمد على مسارين رئيسيين يفصلهما حاجز ضوئي متحرك، يعيد توزيع عرض كل مسار تلقائياً وفقاً لكثافة الحركة، مع ممر مخصص لمركبات الطوارئ عند الحاجة.</p>
+  <div class="hero-buttons">
+   <a href="#value" class="btn-primary"><i class="fas fa-chart-line"></i> اكتشف القيمة</a>
+   <a href="#sim" class="btn-secondary"><i class="fas fa-play"></i> شاهد المحاكاة</a>
+  </div>
+ </div>
+ <div class="hero-image">
+  <img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=800" alt="Smart City">
+  <div class="floating-card card-1"><i class="fas fa-wifi"></i> <span>حساسات IoT</span></div>
+  <div class="floating-card card-2"><i class="fas fa-leaf"></i> <span>توفير 60%</span></div>
+  <div class="floating-card card-3"><i class="fas fa-shield-alt"></i> <span>ممر طوارئ</span></div>
+ </div>
+</section>
+
+<section class="simulation" id="sim">
+ <div class="section-header"><h2>آلية التشغيل التفاعلية</h2><p>محاكاة حية: مسارات لا تتصادم + ممر طوارئ خاص منفصل</p></div>
+ <div class="sim-wrapper">
+  <div class="sim-stage">
+   <div class="sim-hud">
+    <div class="hud-box hud-a"><div class="lbl"><i class="fas fa-arrow-left"></i> كثافة المسار أ</div><div class="val" id="densA">0%</div></div>
+    <div class="hud-box hud-ai"><div class="lbl"><i class="fas fa-brain"></i> قرار الذكاء الاصطناعي</div><div class="val" id="aiState">متوازن</div></div>
+    <div class="hud-box hud-b"><div class="lbl">كثافة المسار ب <i class="fas fa-arrow-right"></i></div><div class="val" id="densB">0%</div></div>
+   </div>
+   <canvas id="simCanvas" width="900" height="420"></canvas>
+   <div class="sim-controls">
+    <button class="sim-btn active" id="btnAuto" onclick="setMode('auto')"><i class="fas fa-rotate"></i> تشغيل تلقائي</button>
+    <button class="sim-btn" id="btnA" onclick="setMode('A')"><i class="fas fa-arrow-left"></i> زحمة في أ</button>
+    <button class="sim-btn" id="btnB" onclick="setMode('B')"><i class="fas fa-arrow-right"></i> زحمة في ب</button>
+    <button class="sim-btn emergency" id="btnEm" onclick="triggerEmergency()"><i class="fas fa-triangle-exclamation"></i> سيارات طوارئ</button>
+   </div>
+  </div>
+  <div class="sim-info">
+   <div class="step-card" data-step="0"><div class="step-num">1</div><div><h4>الرصد المستمر</h4><p>حساسات وكاميرات ترصد كثافة المركبات في كل اتجاه على مدار الساعة.</p></div><i class="fas fa-satellite-dish step-ic"></i></div>
+   <div class="step-card" data-step="1"><div class="step-num">2</div><div><h4>التحليل بالذكاء الاصطناعي</h4><p>معالجة فورية للبيانات وتحديد الاتجاه الأكثر ازدحاماً.</p></div><i class="fas fa-microchip step-ic"></i></div>
+   <div class="step-card" data-step="2"><div class="step-num">3</div><div><h4>تحريك الحاجز الضوئي</h4><p>يتزحزح الفاصل المتوهج لتوسيع المسار المزدحم وتضييق الآخر تلقائياً.</p></div><i class="fas fa-arrows-left-right step-ic"></i></div>
+   <div class="step-card" data-step="3"><div class="step-num">4</div><div><h4>ممر طوارئ خاص</h4><p>يُفتح ممر مخصص ومنفصل (إسعاف / شرطة / دفاع مدني) ويُفسَح له الطريق دون مشاركة السيارات العادية.</p></div><i class="fas fa-triangle-exclamation step-ic"></i></div>
+  </div>
+ </div>
+</section>
+
+<section class="compare" id="compare">
+ <div class="section-header"><h2>الشارع التقليدي vs الذكي</h2><p>شاهد الفارق الذي يصنعه الذكاء في شوارعنا</p></div>
+ <div class="compare-grid">
+  <div class="compare-col before">
+   <span class="col-tag"><i class="fas fa-times"></i> قبل • الشارع التقليدي</span>
+   <h3>طريق ثابت لا يتغير</h3>
+   <ul class="compare-list">
+    <li><i class="fas fa-xmark"></i> مسارات ثابتة العرض مهما كانت الزحمة</li>
+    <li><i class="fas fa-xmark"></i> ازدحام متكرر وتأخير في الوصول</li>
+    <li><i class="fas fa-xmark"></i> إضاءة تعمل طوال الوقت وتهدر الطاقة</li>
+    <li><i class="fas fa-xmark"></i> تأخر وصول سيارات الإسعاف والطوارئ</li>
+    <li><i class="fas fa-xmark"></i> توسعة مكلفة تتطلب سنوات وميزانيات ضخمة</li>
+    <li><i class="fas fa-xmark"></i> انبعاثات كربونية عالية وتلوث</li>
+   </ul>
+  </div>
+  <div class="compare-vs"><div class="vs">VS</div></div>
+  <div class="compare-col after">
+   <span class="col-tag"><i class="fas fa-check"></i> بعد • الشارع الذكي</span>
+   <h3>طريق يتنفس ويتكيف</h3>
+   <ul class="compare-list">
+    <li><i class="fas fa-check"></i> حاجز ضوئي متحرك يوسّع المسار المزدحم</li>
+    <li><i class="fas fa-check"></i> تقليل زمن الرحلات بنسبة 30%</li>
+    <li><i class="fas fa-check"></i> إضاءة LED ذكية توفر 60% من الطاقة</li>
+    <li><i class="fas fa-check"></i> ممر طوارئ فوري لمركبات الإسعاف</li>
+    <li><i class="fas fa-check"></i> توفير 40–60 مليون ريال خلال 20 عاماً</li>
+    <li><i class="fas fa-check"></i> خفض الانبعاثات وتحسين جودة الهواء</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="value-sec" id="value">
+ <div class="section-header"><h2>القيمة الاستثمارية للمشروع</h2><p>أرقام حقيقية تُثبت أن الشارع الذكي استثمار يربح، لا تكلفة تُصرف</p></div>
+ <div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-ic"><i class="fas fa-piggy-bank"></i></div><div class="kpi-val">40–60M</div><div class="kpi-lbl">ريال توفير</div><div class="kpi-sub">في التشغيل والصيانة خلال 20 عاماً</div></div>
+  <div class="kpi-card"><div class="kpi-ic"><i class="fas fa-chart-line"></i></div><div class="kpi-val">220%</div><div class="kpi-lbl">معدل العائد ROI</div><div class="kpi-sub">عائد استثماري متوقع على المدى الطويل</div></div>
+  <div class="kpi-card"><div class="kpi-ic"><i class="fas fa-hourglass-half"></i></div><div class="kpi-val">3–5</div><div class="kpi-lbl">سنوات استرداد</div><div class="kpi-sub">فترة استرداد التكلفة من الوفورات</div></div>
+  <div class="kpi-card"><div class="kpi-ic"><i class="fas fa-bolt"></i></div><div class="kpi-val">60%</div><div class="kpi-lbl">توفير طاقة</div><div class="kpi-sub">في الإضاءة الذكية LED</div></div>
+ </div>
+ <div class="chart-wrap">
+  <h3>مقارنة التكلفة على مدى 20 عاماً</h3>
+  <p class="chart-sub">التوسعة التقليدية مقابل تطبيق الشارع الذكي (بالمليون ريال)</p>
+  <div class="bars" id="bars">
+   <div class="save-flag"><i class="fas fa-arrow-down"></i> وفّر حتى 55 مليون ريال</div>
+   <div class="bar-col"><div class="bar trad" data-h="100">100M</div><div class="bar-lbl">التوسعة التقليدية<small>بناء + صيانة + طاقة</small></div></div>
+   <div class="bar-col"><div class="bar smart" data-h="45">45M</div><div class="bar-lbl">الشارع الذكي<small>تطبيق ذكي على البنية القائمة</small></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="roadmap" id="roadmap">
+ <div class="section-header"><h2>خارطة الطريق</h2><p>مراحل مدروسة لتحويل الفكرة إلى واقع نابض</p></div>
+ <div class="timeline">
+  <div class="tl-item"><div class="tl-dot"></div><div class="tl-card"><div class="phase">المرحلة 1 • الدراسة</div><h4>التحليل والتصميم</h4><p>دراسة الجدوى، اختيار المواقع التجريبية، وتصميم بنية الحساسات والحاجز الضوئي.</p></div></div>
+  <div class="tl-item"><div class="tl-dot"></div><div class="tl-card"><div class="phase">المرحلة 2 • النموذج</div><h4>النموذج الأولي</h4><p>بناء نموذج تجريبي مصغّر واختبار خوارزميات الذكاء الاصطناعي على بيانات حقيقية.</p></div></div>
+  <div class="tl-item"><div class="tl-dot"></div><div class="tl-card"><div class="phase">المرحلة 3 • التطبيق</div><h4>التجربة الميدانية</h4><p>تطبيق النظام على شارع تجريبي ومراقبة الأداء وجمع الملاحظات لتحسينه.</p></div></div>
+  <div class="tl-item"><div class="tl-dot"></div><div class="tl-card"><div class="phase">المرحلة 4 • التوسع</div><h4>التعميم على المدينة</h4><p>نشر التقنية على الشبكة الرئيسية وربطها بمركز التحكم الذكي للمدينة.</p></div></div>
+ </div>
+</section>
+
+<section class="testimonials">
+ <div class="section-header"><h2>ماذا يقول الخبراء؟</h2><p>آراء مختصين في النقل الذكي والمدن المستدامة</p></div>
+ <div class="test-grid">
+  <div class="test-card"><i class="fas fa-quote-right quote-ic"></i><div class="test-stars">★★★★★</div><p>"فكرة الحاجز الضوئي المتحرك عبقرية؛ إنها تحل مشكلة الازدحام دون الحاجة لتوسعة مكلفة للبنية التحتية."</p><div class="test-author"><div class="test-avatar">م</div><div><div class="name">م. خالد العتيبي</div><div class="role">خبير هندسة مرور</div></div></div></div>
+  <div class="test-card"><i class="fas fa-quote-right quote-ic"></i><div class="test-stars">★★★★★</div><p>"ممر الطوارئ الذكي وحده كفيل بإنقاذ أرواح. استجابة أسرع للإسعاف تعني فرص نجاة أعلى للمصابين."</p><div class="test-author"><div class="test-avatar">د</div><div><div class="name">د. سارة القحطاني</div><div class="role">استشارية طب طوارئ</div></div></div></div>
+  <div class="test-card"><i class="fas fa-quote-right quote-ic"></i><div class="test-stars">★★★★★</div><p>"مشروع يجمع بين الاستدامة البيئية والكفاءة الاقتصادية، نموذج حقيقي للمدينة الذكية المستقبلية."</p><div class="test-author"><div class="test-avatar">ع</div><div><div class="name">أ. عبدالله الزهراني</div><div class="role">مختص مدن ذكية</div></div></div></div>
+ </div>
+</section>
+
+<section class="partners">
+ <div class="section-header"><h2>شركاء النجاح</h2><p>جهات تدعم رؤية مدينة نابضة بالحياة</p></div>
+ <div class="partners-grid">
+  <div class="partner-card featured"><i class="fas fa-heart"></i><span>جمعية رعاية الأيتام بالأحساء</span></div>
+  <div class="partner-card"><i class="fas fa-city"></i><span>أمانة المدينة</span></div>
+  <div class="partner-card"><i class="fas fa-microchip"></i><span>مركز الابتكار التقني</span></div>
+  <div class="partner-card"><i class="fas fa-graduation-cap"></i><span>الجامعة الشريكة</span></div>
+  <div class="partner-card"><i class="fas fa-leaf"></i><span>مبادرة الاستدامة</span></div>
+ </div>
+</section>
+
+<section class="faq" id="faq">
+ <div class="section-header"><h2>الأسئلة الشائعة</h2><p>إجابات على كل ما يدور في ذهنك عن المشروع</p></div>
+ <div class="faq-list">
+  <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">كيف يعمل الحاجز الضوئي المتحرك بأمان؟ <i class="fas fa-chevron-down"></i></div><div class="faq-a">الحاجز فاصل LED ضوئي وليس حاجزاً مادياً صلباً، يتحكم به الذكاء الاصطناعي لتغيير عرض كل مسار لحظياً، مع حساسات تضمن عدم تعارض المركبات.</div></div>
+  <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">هل المشروع مكلف مقارنة بتوسعة الطرق؟ <i class="fas fa-chevron-down"></i></div><div class="faq-a">على العكس، يوفر المشروع 40–60 مليون ريال خلال 20 عاماً مقارنة بتكاليف التوسعة التقليدية، لأنه يستغل البنية التحتية القائمة بذكاء.</div></div>
+  <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">كيف يُفتح ممر الطوارئ؟ <i class="fas fa-chevron-down"></i></div><div class="faq-a">عند رصد موكب طوارئ (إسعاف/شرطة/دفاع مدني) عبر الحساسات والكاميرات، يُقتطع ممر مخصص ومنفصل ويُفسَح له الطريق، بينما تُعاد توزيع المسارات العادية في المساحة المتبقية.</div></div>
+  <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">هل يمكن تطبيقه على شوارع قائمة؟ <i class="fas fa-chevron-down"></i></div><div class="faq-a">نعم، صُمم النظام ليدمج مع الشوارع الحالية عبر تركيب الحساسات ووحدات الإضاءة الذكية دون الحاجة لإعادة بناء الطريق.</div></div>
+ </div>
+</section>
+
+<section class="features" id="features">
+ <div class="section-header"><h2>مميزات المشروع</h2><p>تقنيات متطورة تجعل شوارعنا أكثر ذكاءً وكفاءة</p></div>
+ <div class="features-grid">
+  <div class="feature-card"><div class="feature-icon"><i class="fas fa-arrows-left-right"></i></div><h3>حاجز ضوئي متحرك</h3><p>فاصل LED ديناميكي يغيّر عرض كل مسار لحظياً حسب كثافة الحركة في كل اتجاه.</p></div>
+  <div class="feature-card"><div class="feature-icon"><i class="fas fa-microchip"></i></div><h3>ذكاء اصطناعي</h3><p>خوارزميات تحلل بيانات الحساسات والكاميرات وتتخذ قرارات فورية لإعادة التوزيع.</p></div>
+  <div class="feature-card"><div class="feature-icon"><i class="fas fa-triangle-exclamation"></i></div><h3>ممر طوارئ خاص</h3><p>ممر منفصل ومخصص لمركبات الإسعاف والشرطة والدفاع المدني لا تشاركه السيارات العادية.</p></div>
+  <div class="feature-card"><div class="feature-icon"><i class="fas fa-video"></i></div><h3>كاميرات ذكية</h3><p>رصد وتحليل حركة السير واكتشاف الحوادث والازدحام بدقة عالية.</p></div>
+  <div class="feature-card"><div class="feature-icon"><i class="fas fa-lightbulb"></i></div><h3>إضاءة LED ذكية</h3><p>إضاءة متكاملة تستجيب للحركة وتوفر حتى 60% من استهلاك الطاقة.</p></div>
+  <div class="feature-card"><div class="feature-icon"><i class="fas fa-satellite-dish"></i></div><h3>شبكة حساسات</h3><p>مستشعرات مدمجة في الطريق ترصد الكثافة والسرعة على مدار الساعة.</p></div>
+ </div>
+</section>
+
+<section class="benefits" id="benefits">
+ <div class="section-header"><h2>فوائد المشروع</h2><p>تأثير إيجابي شامل على المجتمع والاقتصاد والبيئة</p></div>
+ <div class="benefits-container">
+  <div class="benefit-box"><div class="benefit-icon"><i class="fas fa-shield-alt"></i></div><h3>السلامة</h3><p>تقليل الحوادث بنسبة 40% وتسريع استجابة الطوارئ.</p></div>
+  <div class="benefit-box"><div class="benefit-icon"><i class="fas fa-leaf"></i></div><h3>البيئة</h3><p>خفض الانبعاثات الكربونية وتوفير الطاقة حتى 60%.</p></div>
+  <div class="benefit-box"><div class="benefit-icon"><i class="fas fa-coins"></i></div><h3>الاقتصاد</h3><p>توفير 40–60 مليون ريال خلال 20 عاماً في الصيانة.</p></div>
+  <div class="benefit-box"><div class="benefit-icon"><i class="fas fa-clock"></i></div><h3>الوقت</h3><p>تقليل زمن الرحلات بنسبة 30% وتحسين جودة الحياة.</p></div>
+ </div>
+</section>
+
+<section class="stats">
+ <div class="stat-item"><h3>60%</h3><p>توفير في الطاقة</p></div>
+ <div class="stat-item"><h3>40%</h3><p>تقليل الحوادث</p></div>
+ <div class="stat-item"><h3>30%</h3><p>توفير في الوقت</p></div>
+ <div class="stat-item"><h3>24/7</h3><p>مراقبة مستمرة</p></div>
+</section>
+
+<section class="cta" id="contact">
+ <h2>جاهز لتحويل شوارع مدينتك؟</h2>
+ <p>احجز استشارة مجانية مع فريقنا واحصل على عرض مخصص لمدينتك. اشترك في نشرتنا ليصلك كل جديد عن المشروع وفرص الشراكة.</p>
+ <div class="hero-buttons" style="justify-content:center">
+  <a href="https://wa.me/966500000000" target="_blank" class="btn-primary"><i class="fab fa-whatsapp"></i> احجز استشارة مجانية</a>
+  <a href="#" class="btn-secondary"><i class="fas fa-download"></i> الكتيب التعريفي</a>
+ </div>
+ <form class="newsletter" onsubmit="subscribe(event)">
+  <input type="email" id="newsEmail" placeholder="بريدك الإلكتروني للاشتراك..." required>
+  <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> اشترك الآن</button>
+ </form>
+ <p id="newsMsg" style="margin-top:1rem;color:var(--primary);font-weight:700;min-height:1.4rem"></p>
+</section>
+
+<footer><p>&copy; 2026 الشارع الذكي - Smart Street • رسم المسار. جميع الحقوق محفوظة</p></footer>
+
+<a href="https://wa.me/966500000000" class="float-wa" target="_blank" title="تواصل عبر واتساب"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+function toggleTheme(){
+ const b=document.body,t=document.querySelector('.theme-toggle');
+ if(b.classList.contains('dark-mode')){b.classList.remove('dark-mode');b.classList.add('light-mode');t.innerHTML='<i class="fas fa-moon"></i><span>الوضع الداكن</span>';}
+ else{b.classList.remove('light-mode');b.classList.add('dark-mode');t.innerHTML='<i class="fas fa-sun"></i><span>الوضع الفاتح</span>';}
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});}));
+
+function closePromo(){document.getElementById('promoBar').style.display='none';document.getElementById('navbar').classList.add('no-promo');document.querySelector('.hero').classList.add('no-promo');}
+const launch=new Date();launch.setDate(launch.getDate()+30);
+function tickCD(){const now=new Date(),diff=launch-now;if(diff<=0)return;const d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4),s=Math.floor(diff%6e4/1e3);document.getElementById('cdD').textContent=String(d).padStart(2,'0');document.getElementById('cdH').textContent=String(h).padStart(2,'0');document.getElementById('cdM').textContent=String(m).padStart(2,'0');document.getElementById('cdS').textContent=String(s).padStart(2,'0');}
+tickCD();setInterval(tickCD,1000);
+
+function toggleFaq(el){el.parentElement.classList.toggle('open');}
+function subscribe(e){e.preventDefault();document.getElementById('newsMsg').textContent='✅ تم اشتراكك بنجاح! شكراً لاهتمامك بالشارع الذكي.';document.getElementById('newsEmail').value='';}
+
+const barsObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.bar').forEach(b=>{b.style.height=b.getAttribute('data-h')+'%';});barsObs.unobserve(e.target);}}),{threshold:.3});
+const barsEl=document.getElementById('bars');if(barsEl)barsObs.observe(barsEl);
+
+/* ================= SIMULATION ================= */
+const cv=document.getElementById('simCanvas'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+const ROAD_TOP=70,ROAD_BOT=H-50;
+const ROAD_H=ROAD_BOT-ROAD_TOP;
+const LANE_MIN=ROAD_H*0.22;          // أقل عرض لمسار عادي
+const EMERG_H=48;                    // ارتفاع ممر الطوارئ الخاص
+const SAFE=22;                       // مسافة الأمان بين السيارات
+const MAX_CARS=42;                   // حد أقصى لمنع الفيض
+let divider=ROAD_TOP+ROAD_H/2, dividerTarget=divider;
+let mode='auto';
+let densA=0.5, densB=0.5;
+let t=0;
+let emergency=false;
+let emergencyVehicles=[];
+let activeStep=0;
+const carsA=[],carsB=[];
+const colorsA=['#00d4ff','#33e0ff','#66eaff','#0099cc'];
+const colorsB=['#ff6b35','#ff8a5c','#ffb088','#e85d2a'];
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* الحد السفلي الفعلي لمنطقة السيارات العادية (ينكمش عند الطوارئ) */
+function effBot(){return emergency?ROAD_BOT-EMERG_H:ROAD_BOT;}
+/* معلومات الحارات الفرعية لمسار ما (حارة أو حارتان حسب العرض) */
+function laneInfo(dir){
+ const m=8;let top,bot;
+ if(dir==='A'){top=ROAD_TOP+m;bot=divider-m;}else{top=divider+m;bot=effBot()-m;}
+ const usable=bot-top;const lanes=usable>=46?2:1;
+ return {top,bot,lanes};
+}
+function laneY(dir,sub){const {top,bot,lanes}=laneInfo(dir);const s=lanes===1?0:(sub%lanes);const h=(bot-top)/lanes;return top+h*(s+0.5);}
+
+const EMERG_TYPES={
+ ambulance:{body:'#ffffff',l1:'#ff3b5c',l2:'#3b8bff',stripe:'#ff3b5c',mark:'+',markColor:'#ff3b5c',glow:'rgba(255,59,92,.16)'},
+ police:{body:'#e8eefc',l1:'#3b8bff',l2:'#ff3b5c',stripe:'#1e3a8a',mark:'★',markColor:'#1e3a8a',glow:'rgba(59,139,255,.16)'},
+ fire:{body:'#d62828',l1:'#ffd23c',l2:'#ff3b5c',stripe:'#7a0f0f',mark:'▲',markColor:'#ffffff',glow:'rgba(255,140,0,.16)'}
+};
+
+/* توليد سيارة مع منع التداخل عند نقطة الدخول */
+function spawn(dir){
+ const arr=dir==='A'?carsA:carsB;
+ if(arr.length>MAX_CARS)return;
+ const dens=dir==='A'?densA:densB;
+ if(Math.random()>0.02+dens*0.06)return;
+ const info=laneInfo(dir);
+ const sub=Math.floor(Math.random()*info.lanes);
+ const entryX=dir==='A'?W+40:-40;
+ // لا تولّد إذا كانت هناك سيارة قريبة في نفس الحارة عند الدخول
+ const blocked=arr.some(o=>(o.sub%info.lanes)===sub && Math.abs(o.x-entryX)<70);
+ if(blocked)return;
+ arr.push({
+  dir,sub,x:entryX,y:laneY(dir,sub),w:46,h:22,
+  color:(dir==='A'?colorsA:colorsB)[Math.floor(Math.random()*4)],
+  speedMag:2.2+Math.random()*1.4, vx:2.2+Math.random()*1.4
+ });
+}
+
+/* تحديث الحركة: تتبع السيارة الأمامية + حركة رأسية سلسة */
+function updateCars(arr,dens,dir){
+ const speedFactor=1-dens*0.62;
+ const lanes=laneInfo(dir).lanes;
+ for(let i=arr.length-1;i>=0;i--){
+  const c=arr[i];
+  const mySub=c.sub%lanes;
+  let desired=c.speedMag*speedFactor;
+  let vx=desired;
+  // ابحث عن أقرب سيارة أمامية في نفس الحارة
+  let frontGap=Infinity;let front=null;
+  for(const o of arr){
+   if(o===c)continue;
+   if((o.sub%lanes)!==mySub)continue;
+   if(dir==='A'&&o.x>=c.x)continue;   // o خلف
+   if(dir==='B'&&o.x<=c.x)continue;
+   const g=dir==='A'?(c.x-o.x-c.w):(o.x-c.x-c.w);
+   if(g<frontGap){frontGap=g;front=o;}
+  }
+  if(front){
+   if(frontGap<=2)vx=0;                       // متوقفة خلفها
+   else if(frontGap<SAFE){                    // اقتربت: طابق سرعتها
+    const allowed=front.vx*clamp(frontGap/SAFE,0,1);
+    vx=Math.min(desired,allowed);
+   }
+  }
+  c.vx=vx;
+  c.x+=(dir==='A'?-vx:vx);
+  // انزلاق رأسي سلس نحو مركز الحارة (يتبع الحاجز وممر الطوارئ)
+  const ty=laneY(dir,c.sub);
+  c.y+=(ty-c.y)*0.15;
+  if(c.x<-60||c.x>W+60)arr.splice(i,1);
+ }
+}
+
+function drawRoad(){
+ const dark=document.body.classList.contains('dark-mode');
+ const eb=effBot();
+ ctx.fillStyle=dark?'#10142e':'#cfd8e3';ctx.fillRect(0,ROAD_TOP,W,ROAD_H); // أسفلت كامل
+ ctx.fillStyle=dark?'#1c2350':'#aeb9c8';ctx.fillRect(0,ROAD_TOP-6,W,6);ctx.fillRect(0,ROAD_BOT,W,6);
+ // خطوط الحارات المتقطعة (تتبع effBot)
+ ctx.setLineDash([18,16]);ctx.lineWidth=2;ctx.strokeStyle=dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)';
+ ctx.beginPath();ctx.moveTo(0,(ROAD_TOP+divider)/2);ctx.lineTo(W,(ROAD_TOP+divider)/2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,(divider+eb)/2);ctx.lineTo(W,(divider+eb)/2);ctx.stroke();ctx.setLineDash([]);
+ drawArrows((ROAD_TOP+divider)/2,'left',dark);drawArrows((divider+eb)/2,'right',dark);
+}
+function drawArrows(y,dir,dark){
+ ctx.fillStyle=dark?'rgba(0,212,255,.18)':'rgba(0,153,204,.18)';const off=(t*1.5)%120;
+ for(let x=-off;x<W;x+=120){ctx.beginPath();if(dir==='left'){ctx.moveTo(x+20,y-8);ctx.lineTo(x,y);ctx.lineTo(x+20,y+8);}else{ctx.moveTo(x,y-8);ctx.lineTo(x+20,y);ctx.lineTo(x,y+8);}ctx.closePath();ctx.fill();}
+}
+
+/* رسم ممر الطوارئ الخاص المنفصل */
+function drawEmergencyLane(){
+ if(!emergency)return;
+ const dark=document.body.classList.contains('dark-mode');
+ const top=effBot();
+ // خلفية متوهجة
+ const g=ctx.createLinearGradient(0,top,0,ROAD_BOT);
+ g.addColorStop(0,'rgba(255,59,92,.22)');g.addColorStop(1,'rgba(255,140,0,.12)');
+ ctx.fillStyle=g;ctx.fillRect(0,top,W,EMERG_H);
+ // خطوط مائلة متحركة (chevrons)
+ ctx.save();ctx.beginPath();ctx.rect(0,top,W,EMERG_H);ctx.clip();
+ ctx.strokeStyle='rgba(255,210,60,.35)';ctx.lineWidth=6;
+ const off=(t*2)%40;
+ for(let x=-40+off;x<W+40;x+=40){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x+EMERG_H,ROAD_BOT);ctx.stroke();}
+ ctx.restore();
+ // حد علوي متوهج
+ ctx.strokeStyle='#ffd23c';ctx.lineWidth=2;ctx.shadowColor='#ffd23c';ctx.shadowBlur=12;
+ ctx.beginPath();ctx.moveTo(0,top);ctx.lineTo(W,top);ctx.stroke();ctx.shadowBlur=0;
+ // تسمية الممر
+ ctx.fillStyle=dark?'rgba(255,255,255,.5)':'rgba(120,15,15,.55)';
+ ctx.font='bold 13px Tajawal';ctx.textAlign='center';
+ ctx.fillText('🚨 مسار طوارئ خاص • EMERGENCY LANE',W/2,top+EMERG_H/2+4);ctx.textAlign='left';
+}
+
+function drawDivider(){
+ const glow=ctx.createLinearGradient(0,divider-6,0,divider+6);const pulse=0.6+0.4*Math.sin(t*0.12);
+ glow.addColorStop(0,'rgba(0,212,255,0)');glow.addColorStop(.5,`rgba(0,212,255,${0.5*pulse})`);glow.addColorStop(1,'rgba(0,212,255,0)');
+ ctx.fillStyle=glow;ctx.fillRect(0,divider-12,W,24);
+ for(let x=8;x<W;x+=22){const on=((x+Math.floor(t*2))%44)<22;ctx.beginPath();ctx.arc(x,divider,on?4:2.4,0,Math.PI*2);ctx.fillStyle=on?`rgba(0,230,255,${0.9*pulse+0.1})`:'rgba(0,212,255,.25)';ctx.shadowColor='#00d4ff';ctx.shadowBlur=on?12:0;ctx.fill();ctx.shadowBlur=0;}
+}
+function drawCar(c){
+ const left=c.dir==='A';
+ ctx.save();ctx.shadowColor=c.color;ctx.shadowBlur=10;roundRect(c.x,c.y,c.w,c.h,5);ctx.fillStyle=c.color;ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='rgba(255,255,255,.35)';roundRect(c.x+(left?6:c.w-16),c.y+4,10,c.h-8,2);ctx.fill();
+ const fx=left?c.x:c.x+c.w-3, bx=left?c.x+c.w-3:c.x;
+ ctx.fillStyle='#fff7c2';ctx.fillRect(fx,c.y+3,3,4);ctx.fillRect(fx,c.y+c.h-7,3,4); // أمامية
+ ctx.fillStyle='#ff4d4d';ctx.fillRect(bx,c.y+3,3,4);ctx.fillRect(bx,c.y+c.h-7,3,4); // خلفية
+ ctx.restore();
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawSensors(){
+ const dark=document.body.classList.contains('dark-mode');const positions=[80,W/2,W-80];
+ positions.forEach((x,i)=>{const blink=(Math.sin(t*0.2+i)+1)/2;[ROAD_TOP-3,ROAD_BOT+3].forEach(y=>{ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle=`rgba(34,224,161,${0.4+0.6*blink})`;ctx.shadowColor='#22e0a1';ctx.shadowBlur=10*blink;ctx.fill();ctx.shadowBlur=0;});ctx.fillStyle=dark?'rgba(255,255,255,.5)':'rgba(0,0,0,.4)';ctx.fillRect(x-6,ROAD_TOP-22,12,8);ctx.strokeStyle=dark?'rgba(0,212,255,.4)':'rgba(0,153,204,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,ROAD_TOP-14);ctx.lineTo(x,ROAD_TOP-6);ctx.stroke();});
+}
+
+/* موكب الطوارئ داخل الممر الخاص فقط */
+function drawEmergencyVehicles(){
+ const laneTop=effBot();
+ const cy=laneTop+EMERG_H/2-12;
+ for(let i=emergencyVehicles.length-1;i>=0;i--){
+  const v=emergencyVehicles[i];
+  v.x+=v.speed;v.y+=(cy-v.y)*0.2;
+  const flash=(Math.floor((t+v.phase)*0.4)%2===0);
+  ctx.save();
+  ctx.shadowColor=flash?v.l1:v.l2;ctx.shadowBlur=22;
+  roundRect(v.x,v.y,58,24,5);ctx.fillStyle=v.body;ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=flash?v.l1:v.l2;ctx.fillRect(v.x+6,v.y+2,12,5);ctx.fillRect(v.x+40,v.y+2,12,5);
+  ctx.fillStyle=v.stripe;ctx.fillRect(v.x+4,v.y+12,50,3);
+  ctx.fillStyle=v.markColor;ctx.font='bold 12px Tajawal';ctx.textAlign='center';
+  ctx.fillText(v.mark,v.x+29,v.y+11);ctx.textAlign='left';
+  ctx.restore();
+  if(v.x>W+80)emergencyVehicles.splice(i,1);
+ }
+ if(emergencyVehicles.length===0)emergency=false;
+}
+
+function updateLogic(){
+ if(mode==='auto'){densA=0.5+0.42*Math.sin(t*0.012);densB=0.5+0.42*Math.sin(t*0.012+Math.PI*0.85);}
+ densA=clamp(densA,0.08,0.95);densB=clamp(densB,0.08,0.95);
+ // توزيع الحاجز ضمن منطقة السيارات العادية فقط
+ const totalCarArea=effBot()-ROAD_TOP;
+ const ratioA=densA/(densA+densB);
+ const usable=totalCarArea-LANE_MIN*2;
+ const widthA=LANE_MIN+usable*ratioA;
+ dividerTarget=clamp(ROAD_TOP+widthA,ROAD_TOP+LANE_MIN,effBot()-LANE_MIN);
+ divider+=(dividerTarget-divider)*0.04;
+ const ai=document.getElementById('aiState');const diff=densA-densB;
+ if(emergency){ai.textContent='ممر طوارئ';activeStep=3;}
+ else if(Math.abs(diff)<0.12){ai.textContent='متوازن';activeStep=Math.floor(t*0.02)%3;}
+ else if(diff>0){ai.textContent='توسيع أ';activeStep=2;}
+ else{ai.textContent='توسيع ب';activeStep=2;}
+ document.getElementById('densA').textContent=Math.round(densA*100)+'%';
+ document.getElementById('densB').textContent=Math.round(densB*100)+'%';
+ document.querySelectorAll('.step-card').forEach(c=>{c.classList.toggle('lit',+c.dataset.step===activeStep);});
+}
+
+function loop(){
+ t++;ctx.clearRect(0,0,W,H);const dark=document.body.classList.contains('dark-mode');
+ ctx.fillStyle=dark?'#0a0e27':'#eef4fa';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=dark?'rgba(255,255,255,.55)':'rgba(0,0,0,.5)';ctx.font='bold 15px Tajawal';ctx.textAlign='right';ctx.fillText('محاكاة حية • Smart Street',W-16,30);ctx.textAlign='left';ctx.fillText('AI',16,30);
+ updateLogic();drawRoad();drawEmergencyLane();drawSensors();
+ spawn('A');spawn('B');
+ updateCars(carsA,densA,'A');updateCars(carsB,densB,'B');
+ carsA.forEach(drawCar);carsB.forEach(drawCar);
+ drawDivider();drawEmergencyVehicles();
+ if(emergency&&emergencyVehicles.length){ctx.fillStyle='rgba(255,59,92,.95)';ctx.font='bold 14px Tajawal';ctx.textAlign='center';ctx.fillText('⚠ ممر الطوارئ الخاص مفعّل: إسعاف • شرطة • دفاع مدني',W/2,ROAD_TOP-12>40?40:30);ctx.textAlign='left';}
+ requestAnimationFrame(loop);
+}
+loop();
+
+function setMode(m){mode=m;emergency=false;emergencyVehicles=[];document.querySelectorAll('.sim-btn').forEach(b=>b.classList.remove('active'));if(m==='auto'){document.getElementById('btnAuto').classList.add('active');}else if(m==='A'){document.getElementById('btnA').classList.add('active');densA=0.92;densB=0.18;}else if(m==='B'){document.getElementById('btnB').classList.add('active');densB=0.92;densA=0.18;}}
+
+function triggerEmergency(){
+ emergency=true;
+ document.querySelectorAll('.sim-btn').forEach(b=>b.classList.remove('active'));
+ document.getElementById('btnEm').classList.add('active');
+ const order=['ambulance','police','fire'];
+ emergencyVehicles=order.map((type,i)=>{
+  const T=EMERG_TYPES[type];
+  return Object.assign({type,x:-70-i*95,y:effBot()+EMERG_H/2-12,speed:6.5,phase:i*3},T);
+ });
+ activeStep=3;
+}
+
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}}),{threshold:.1});
+document.querySelectorAll('.feature-card,.benefit-box,.test-card,.compare-col,.tl-card,.partner-card,.faq-item,.kpi-card').forEach(el=>{el.style.opacity='0';el.style.transform='translateY(30px)';el.style.transition='all .6s ease';obs.observe(el);});
+</script>
+</body>
+</html>
